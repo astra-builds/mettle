@@ -1,0 +1,60 @@
+/* Marcellus draws 1 and 0 like the letters I and O, so digits come from a clearer face. */
+@font-face {
+  font-family: 'Mettle Figures';
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2') format('woff2');
+  size-adjust: 114%;
+  unicode-range: U+0030-0039, U+0025, U+003A;
+}
+
+:root {
+  --display: 'Mettle Figures', 'Marcellus', 'Optima', serif;
+  --body: 'Alegreya Sans', 'Gill Sans', sans-serif;
+  --straw: #dfc06c;
+  --bronze: #bd7c45;
+  --plum: #835684;
+  --peacock: #3c5a98;
+  --ice: #7fadc4;
+  --slip: #97a4a8;
+  --deep: #0e2531;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.app[data-theme-app='day'] {
+  --ground: #e4ebeb;
+  --raised: #f5f8f7;
+  --sunk: #d4dfdf;
+  --ink: #132b37;
+  --ink-2: #475f6a;
+  --line: #c4d2d3;
+  --solid: #1b4155;
+  --on-solid: #eef6f4;
+  --link: #324f8e;
+  --danger: #8a3b45;
+  --held: #3c5a98;
+  --core-1: #fcfefd;
+  --core-2: #d6e1e1;
+  --raw-1: #dae4e4;
+  --raw-2: #a8b8bc;
+  --lift: 0 26px 44px -22px rgb(14 45 60 / 0.55), 0 3px 8px rgb(14 45 60 / 0.12);
+  color-scheme: light;
+}
+
+.app[data-theme-app='night'] {
+  --ground: #0f2530;
+  --raised: #183440;
+  --sunk: #0a1c25;
+  --ink: #e8f0ee;
+  --ink-2: #a6bdc2;
+  --line: #2c4b58;
+  --solid: #dcebe8;
+  --on-solid: #0f2530;
+  --link: #aecaee;
+  --danger: #eaadb0;
+  --held: #7fadc4;
+  --core-1: #294c5d;
+  --core-2: #122b37;
+  --raw-1: #2e4d5a;
+  --raw-2: #1b3541;
+  --lift: 0 28px 50px -20px rgb(0 8 14 / 0.75), 0 0 70px -20px rgb(127 173 196 / 0.22);
+  color-scheme: dark;
+}
