@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mettle</string>
+    <string name="title_activity_main">Mettle</string>
+    <string name="package_name">com.astrabuilds.mettle</string>
+    <string name="custom_url_scheme">com.astrabuilds.mettle</string>
+</resources>
