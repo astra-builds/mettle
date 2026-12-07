@@ -43,6 +43,20 @@ describe('reminder plan', () => {
     expect(ids(data({ sessionNudge: true }, studying({ endedAt: NOON })))).toEqual([]);
   });
 
+  it('nudges for a planned session on its own weekdays, with the strategy it chose', () => {
+    const plans = [{ id: 'p', kind: 'Studying' as const, activityId: 'phone', time: '19:00', minutes: 45, days: [true, false, true, false, false, false, false], strategy: 'Phone out of reach', nudge: true }];
+    const nudges = planReminders(data({}, { plans }), NOON);
+    expect(nudges.map((n) => n.on)).toEqual([{ weekday: 2, hour: 19, minute: 0 }, { weekday: 4, hour: 19, minute: 0 }]);
+    expect(nudges[0]).toMatchObject({ opens: 'plan', planId: 'p', body: 'If it pulls: Phone out of reach' });
+    expect(new Set(nudges.map((n) => n.id)).size).toBe(2);
+  });
+
+  it('sends no nudge for a plan that did not ask for one, or that falls in quiet hours', () => {
+    const base = { id: 'p', kind: 'Reading' as const, activityId: 'phone', minutes: 25, days: Array(7).fill(true) };
+    expect(planReminders(data({}, { plans: [{ ...base, time: '19:00', nudge: false }] }), NOON)).toEqual([]);
+    expect(planReminders(data({}, { plans: [{ ...base, time: '23:30', nudge: true }] }), NOON)).toEqual([]);
+  });
+
   it('pins record buttons named for the chosen activity', () => {
     const [pinned] = planReminders(data({ quickNotification: true }), NOON);
     expect(pinned).toMatchObject({ id: REMINDER_IDS.quick, title: 'Phone checking', pinned: true });

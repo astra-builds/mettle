@@ -21,6 +21,15 @@ const MIGRATIONS: string[][] = [
     'CREATE TABLE strategies (position INTEGER PRIMARY KEY, name TEXT NOT NULL)',
     'CREATE TABLE preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   ],
+  [
+    // Journey stages, quiet days and planned sessions.
+    'ALTER TABLE activities ADD COLUMN natural_per_day REAL',
+    'ALTER TABLE activities ADD COLUMN settled_at INTEGER',
+    'CREATE TABLE checkins (day INTEGER PRIMARY KEY, kind TEXT NOT NULL)',
+    `CREATE TABLE plans (
+       id TEXT PRIMARY KEY, kind TEXT NOT NULL, activity_id TEXT NOT NULL, time TEXT NOT NULL, minutes INTEGER NOT NULL,
+       days TEXT NOT NULL, on_date INTEGER, strategy TEXT, nudge INTEGER NOT NULL)`,
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

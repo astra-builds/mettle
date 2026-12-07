@@ -1,4 +1,8 @@
+import { useEffect, useMemo } from 'react';
 import { Floating, TabBar, ToastHost } from './components/Chrome';
+import { unseenStages } from './progress/journey';
+import { activeSession } from './state/selectors';
+import { useStore } from './state/store';
 import { DeviceFrame } from './device/DeviceFrame';
 import { Activities } from './screens/activities/Activities';
 import { Insights } from './screens/insights/Insights';
@@ -14,8 +18,25 @@ import { useNav, type Tab } from './state/nav';
 
 const VIEWS: Record<Tab, () => React.JSX.Element> = { today: Today, activities: Activities, sessions: Sessions, journal: Journal, insights: Insights };
 
+/** A stage is acknowledged once, when nothing else is asking for attention. */
+function useStageMoments() {
+  const { data, dispatch } = useStore();
+  const nav = useNav();
+  const unseen = useMemo(() => unseenStages(data), [data]);
+  const idle = nav.phase === 'app' && nav.layers.length === 0 && !nav.trayId && !activeSession(data);
+  useEffect(() => {
+    if (!idle || !unseen.length) return;
+    const timer = window.setTimeout(() => {
+      nav.open({ type: 'stageMoment', entries: unseen });
+      unseen.forEach((u) => dispatch({ type: 'journey/seen', id: u.activityId, stage: u.stage }));
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [idle, unseen, nav.open, dispatch]);
+}
+
 function Shell() {
   const nav = useNav();
+  useStageMoments();
   if (nav.phase === 'splash') return <Splash />;
   if (nav.phase === 'onboarding') return <Onboarding />;
   const View = VIEWS[nav.tab];

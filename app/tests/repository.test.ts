@@ -42,9 +42,34 @@ describe('records on disk', () => {
     expect(byId(loaded.rewards)).toEqual(byId(data.rewards));
     expect(loaded.reflections).toEqual(data.reflections);
     expect(loaded.strategies).toEqual(data.strategies);
+    expect([...loaded.checkins].sort((a, b) => a.day - b.day)).toEqual([...data.checkins].sort((a, b) => a.day - b.day));
+    expect(loaded.plans).toEqual(data.plans);
+    expect(loaded.journeySeen).toEqual(data.journeySeen);
     expect(loaded.settings).toEqual(data.settings);
     expect(loaded.name).toBe('Sam');
     expect(loaded.onboarded).toBe(true);
+  });
+
+  it('keeps what a person says is natural, and what they have let rest', async () => {
+    const data = sample();
+    const next: AppData = { ...data, activities: data.activities.map((a) => (a.id === 'snacks' ? { ...a, naturalPerDay: 0.5, settledAt: 1_800_000_000_000 } : a)) };
+    const { db, restart } = await saved(data);
+    await db.transaction(changes(data, next));
+    expect((await restart())!.activities.find((a) => a.id === 'snacks')).toMatchObject({ naturalPerDay: 0.5, settledAt: 1_800_000_000_000 });
+  });
+
+  it('upgrades a database made before stages, quiet days and plans existed', async () => {
+    const d = disk();
+    const db = await d.open();
+    await db.transaction([
+      { sql: 'CREATE TABLE schema_version (version INTEGER NOT NULL)' },
+      { sql: 'CREATE TABLE activities (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, goal TEXT NOT NULL, schedule TEXT, reward_title TEXT, reward_at INTEGER, paused INTEGER NOT NULL, deleted INTEGER NOT NULL)' },
+      { sql: "INSERT INTO activities VALUES ('a', 'Old habit', '', 'Other', '', NULL, NULL, NULL, 0, 0)" },
+      { sql: 'INSERT INTO schema_version (version) VALUES (1)' },
+    ]);
+    await migrate(db);
+    await db.transaction([{ sql: 'INSERT INTO checkins (day, kind) VALUES (1, ?)', params: ['quiet'] }]);
+    expect(await db.query('SELECT name, natural_per_day, settled_at FROM activities')).toEqual([{ name: 'Old habit', natural_per_day: null, settled_at: null }]);
   });
 
   it('writes only what changed', async () => {

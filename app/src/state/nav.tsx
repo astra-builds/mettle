@@ -9,7 +9,10 @@ export type Screen =
   | { type: 'activityForm'; id?: string }
   | { type: 'history'; activityId?: string }
   | { type: 'eventEdit'; id?: string }
-  | { type: 'sessionStart'; kind?: string }
+  | { type: 'sessionStart'; kind?: string; planId?: string }
+  | { type: 'planForm'; id?: string; time?: string }
+  | { type: 'sounds' }
+  | { type: 'soundPicker' }
   | { type: 'session' }
   | { type: 'sessionSummary'; id: string; fresh?: boolean }
   | { type: 'rideOut' }
@@ -25,7 +28,8 @@ export type Screen =
   | { type: 'dataPrivacy' }
   | { type: 'about' }
   | { type: 'quickLog' }
-  | { type: 'celebrate'; ids: string[] };
+  | { type: 'celebrate'; ids: string[] }
+  | { type: 'stageMoment'; entries: { activityId: string; stage: import('./types').JourneyStage }[] };
 
 export interface Layer { key: string; screen: Screen; leaving?: boolean }
 export type Phase = 'splash' | 'onboarding' | 'app';

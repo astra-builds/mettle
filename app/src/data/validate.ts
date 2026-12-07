@@ -25,3 +25,11 @@ export const shape = <T extends object>(checks: { [K in keyof Required<T>]: Chec
   }
   return out as T;
 };
+
+/** Older backups predate some fields: fall back rather than refuse them. */
+export const fallback = <T,>(check: Check<T>, value: T): Check<T> => (v, p) => (v === undefined || v === null ? value : check(v, p));
+
+export const dictionary = <T,>(check: Check<T>): Check<Record<string, T>> => (v, p) => {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) fail(p);
+  return Object.fromEntries(Object.entries(v as object).map(([k, item]) => [k, check(item, `${p}.${k}`)]));
+};

@@ -22,13 +22,13 @@ export const ACTIVITY_PRESETS: Omit<Activity, 'paused'>[] = [
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'auto', sound: true, haptics: true, textSize: 'standard',
   eveningReminder: false, eveningTime: '21:30', weeklyReview: false, sessionNudge: false,
-  quickNotification: false, quietFrom: '22:30', quietTo: '07:30',
+  quickNotification: false, soundByKind: {}, soundVolume: 0.5, quietFrom: '22:30', quietTo: '07:30',
 };
 
 export function blankData(name = '', activityIds: string[] = [], strategies = DEFAULT_STRATEGIES): AppData {
   const activities = ACTIVITY_PRESETS.filter((a) => activityIds.includes(a.id)).map((a) => ({ ...a, paused: false }));
   return {
-    onboarded: false, name, activities, strategies: [...strategies], events: [], sessions: [], journal: [], rewards: [], reflections: [],
+    onboarded: false, name, activities, strategies: [...strategies], events: [], sessions: [], journal: [], rewards: [], reflections: [], checkins: [], plans: [], journeySeen: {},
     settings: { ...DEFAULT_SETTINGS }, selectedActivityId: activities[0]?.id ?? '',
   };
 }

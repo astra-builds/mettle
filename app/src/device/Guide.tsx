@@ -3,6 +3,7 @@ import { useNav, type Screen } from '../state/nav';
 import { activeSession } from '../state/selectors';
 import { sampleData } from '../dev/sample';
 import { blankData } from '../state/defaults';
+import { addDays, startOfDay } from '../lib/time';
 import type { AppData } from '../state/types';
 import { useStore } from '../state/store';
 
@@ -15,14 +16,24 @@ export function Guide() {
   const live = activeSession(data);
   const load = (next: AppData) => dispatch({ type: 'load', data: { ...next, settings: { ...next.settings, theme: data.settings.theme } } });
   const started = (next: AppData) => ({ ...next, onboarded: true });
-  // Loads the sample history just past a hundred, so the moment is consistent with the record.
+  // Loads the sample history just short of two hundred and fifty, so the moment matches the record.
   const milestone = () => {
     const sample = sampleData();
-    const extra = sample.events.filter((e) => e.resisted).slice(-3).map((e, i) => ({ ...e, id: `m${i}`, at: Date.now() - (3 - i) * 1000 }));
+    const have = sample.events.filter((e) => e.resisted);
+    const extra = Array.from({ length: Math.max(0, 250 - have.length) }, (_, i) => ({ ...have[i % have.length], id: `m${i}`, at: Date.now() - (i + 1) * 1000 }));
     load({ ...sample, events: [...sample.events, ...extra] });
-    show({ type: 'celebrate', ids: ['hundred', 'reward:r1'] });
+    show({ type: 'celebrate', ids: ['quarter', 'reward:r2'] });
   };
-
+  const unanswered = () => {
+    const sample = sampleData();
+    const yesterday = addDays(startOfDay(Date.now()), -1);
+    load({ ...sample, events: sample.events.filter((e) => startOfDay(e.at) !== yesterday), checkins: sample.checkins.filter((c) => c.day !== yesterday) });
+    nav.setPhase('app');
+  };
+  const newStage = () => {
+    load({ ...sampleData(), journeySeen: {} });
+    nav.setPhase('app');
+  };
   return (
     <aside className="guide" aria-label="Prototype controls">
       <h2>Developer controls</h2>
@@ -38,9 +49,11 @@ export function Guide() {
       {live && <button type="button" onClick={() => dispatch({ type: 'session/skip', minutes: 10 })}>Skip session ahead 10 min</button>}
       <button type="button" onClick={() => show({ type: 'weeklyReview' })}>Weekly review</button>
       <button type="button" onClick={milestone}>A milestone moment</button>
+      <button type="button" onClick={newStage}>A new stage arriving</button>
+      <button type="button" onClick={unanswered}>Yesterday left unanswered</button>
       <h3>Light</h3>
       <Segmented label="Theme" value={data.settings.theme} onChange={(theme) => dispatch({ type: 'settings', patch: { theme } })} options={[['auto', 'Auto'], ['day', 'Day'], ['night', 'Night']]} />
-      <p className="guide__tip">With the sample history, three more resisted urges reach a hundred.</p>
+      <p className="guide__tip">The sample shows all three stages: snacking has reached Equilibrium, phone checking Refinement, YouTube is still Forging.</p>
     </aside>
   );
 }

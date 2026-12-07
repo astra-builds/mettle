@@ -24,6 +24,18 @@ describe('backup', () => {
     expect(() => parseBackup(contents)).toThrow(message);
   });
 
+  it('still restores a backup made before quiet days and plans existed', () => {
+    const { data } = parseBackup(file((r) => { delete r.data.checkins; delete r.data.plans; delete r.data.journeySeen; delete r.data.settings.soundByKind; delete r.data.settings.soundVolume; }));
+    expect(data.checkins).toEqual([]);
+    expect(data.plans).toEqual([]);
+    expect(data.journeySeen).toEqual({});
+    expect(data.settings.soundByKind).toEqual({});
+  });
+
+  it('refuses a plan that is not a plan', () => {
+    expect(() => parseBackup(file((r) => { r.data.plans = [{ id: 'p', kind: 'Dancing' }]; }))).toThrow(/damaged/);
+  });
+
   it('drops fields it does not know and fills settings added since', () => {
     const { data } = parseBackup(file((r) => { r.data.events[0].injected = '<script>'; delete r.data.settings.quickNotification; }));
     expect(data.events[0]).not.toHaveProperty('injected');

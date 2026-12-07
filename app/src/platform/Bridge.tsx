@@ -3,6 +3,7 @@ import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Writer } from '../data/writer';
 import { SAVE_FAILED } from './events';
+import { SessionAudio } from './SessionAudio';
 import { useNav } from '../state/nav';
 import { activeSession } from '../state/selectors';
 import { useStore } from '../state/store';
@@ -33,7 +34,7 @@ export function Bridge({ writer, lightBars }: { writer: Writer; lightBars: boole
     return () => window.removeEventListener(SAVE_FAILED, warn);
   }, [writer]);
 
-  useEffect(() => onNotificationTap(({ actionId, opens }) => {
+  useEffect(() => onNotificationTap(({ actionId, opens, planId }) => {
     const { data: d, nav: n } = live.current;
     if (!d.onboarded) return;
     n.setPhase('app');
@@ -43,6 +44,10 @@ export function Bridge({ writer, lightBars }: { writer: Writer; lightBars: boole
       else if (opens === 'journal') n.open({ type: 'journalForm' });
       else if (opens === 'review') n.open({ type: 'weeklyReview' });
       else if (opens === 'session' && activeSession(d)) n.open({ type: 'session' });
+      else if (opens === 'plan' && !activeSession(d)) {
+        const block = d.plans.find((p) => p.id === planId);
+        if (block) n.open({ type: 'sessionStart', kind: block.kind, planId: block.id });
+      }
       // Tapping can dismiss the pinned notification, so put it back.
       sync.current();
     }, 80);
@@ -68,5 +73,5 @@ export function Bridge({ writer, lightBars }: { writer: Writer; lightBars: boole
     if (isNative()) void SystemBars.setStyle({ style: lightBars ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
   }, [lightBars]);
 
-  return null;
+  return <SessionAudio />;
 }

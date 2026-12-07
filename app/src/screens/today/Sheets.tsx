@@ -3,7 +3,7 @@ import { Sheet } from '../../components/Sheet';
 import { Chips } from '../../components/ui';
 import { useNav } from '../../state/nav';
 import { TRIGGERS } from '../../state/defaults';
-import { liveActivities, totals } from '../../state/selectors';
+import { liveActivities, totals, trackable } from '../../state/selectors';
 import { useStore } from '../../state/store';
 import { useRecord } from '../../state/useRecord';
 
@@ -39,7 +39,7 @@ export function QuickRecordSheet() {
   const { data } = useStore();
   const nav = useNav();
   const record = useRecord();
-  const list = liveActivities(data).filter((a) => !a.paused);
+  const list = trackable(data);
   const pick = (activityId: string) => {
     nav.close();
     window.setTimeout(() => record(true, { activityId }), 330);

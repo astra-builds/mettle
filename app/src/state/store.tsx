@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
 import { MIN, uid } from '../lib/time';
-import type { Activity, AppData, JournalEntry, Reward, Session, Settings, UrgeEvent } from './types';
+import type { Activity, AppData, Checkin, JournalEntry, JourneyStage, PlannedBlock, Reward, Session, Settings, UrgeEvent } from './types';
 
 export type Action =
   | { type: 'load'; data: AppData }
@@ -21,10 +21,18 @@ export type Action =
   | { type: 'strategies'; list: string[] }
   | { type: 'settings'; patch: Partial<Settings> }
   | { type: 'name'; name: string }
-  | { type: 'reflect'; text: string };
+  | { type: 'reflect'; text: string }
+  | { type: 'checkin/set'; checkin: Checkin }
+  | { type: 'checkin/clear'; day: number }
+  | { type: 'plan/save'; plan: PlannedBlock }
+  | { type: 'plan/delete'; id: string }
+  | { type: 'journey/seen'; id: string; stage: JourneyStage };
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
+
+const upsertBy = <T,>(list: T[], item: T, key: (x: T) => unknown) =>
+  list.some((x) => key(x) === key(item)) ? list.map((x) => (key(x) === key(item) ? item : x)) : [...list, item];
 
 const mapActive = (data: AppData, fn: (s: Session) => Session): AppData => ({ ...data, sessions: data.sessions.map((s) => (s.endedAt ? s : fn(s))) });
 
@@ -36,7 +44,7 @@ function reducer(data: AppData, action: Action): AppData {
     case 'event/delete': return { ...data, events: data.events.filter((e) => e.id !== action.id) };
     case 'activity/save': {
       const activities = upsert(data.activities, action.activity);
-      const usable = activities.filter((a) => !a.paused && !a.deleted);
+      const usable = activities.filter((a) => !a.paused && !a.deleted && !a.settledAt);
       const keep = usable.some((a) => a.id === data.selectedActivityId);
       return { ...data, activities, selectedActivityId: keep ? data.selectedActivityId : usable[0]?.id ?? '' };
     }
@@ -55,6 +63,11 @@ function reducer(data: AppData, action: Action): AppData {
     case 'strategies': return { ...data, strategies: action.list };
     case 'settings': return { ...data, settings: { ...data.settings, ...action.patch } };
     case 'name': return { ...data, name: action.name };
+    case 'checkin/set': return { ...data, checkins: upsertBy(data.checkins, action.checkin, (c) => c.day) };
+    case 'checkin/clear': return { ...data, checkins: data.checkins.filter((c) => c.day !== action.day) };
+    case 'plan/save': return { ...data, plans: upsert(data.plans, action.plan) };
+    case 'plan/delete': return { ...data, plans: data.plans.filter((p) => p.id !== action.id) };
+    case 'journey/seen': return { ...data, journeySeen: { ...data.journeySeen, [action.id]: action.stage } };
     case 'reflect': return { ...data, reflections: [{ at: Date.now(), text: action.text }, ...data.reflections] };
   }
 }

@@ -19,6 +19,7 @@ export function Settings() {
         <div className="group">
           <LinkRow icon="phone" title="Quick logging" hint="Record buttons in your notifications" value={s.quickNotification ? 'On' : 'Off'} onClick={() => nav.open({ type: 'quickLog' })} />
           <LinkRow icon="wave" title="Strategies" hint="What helps you hold" value={String(data.strategies.length)} onClick={() => nav.open({ type: 'strategies' })} />
+          <LinkRow icon="sound" title="Session sounds" hint="Rain, tide, wind and more, or silence" value={Object.keys(s.soundByKind).length ? 'On' : 'Off'} onClick={() => nav.open({ type: 'sounds' })} />
           <LinkRow icon="bell" title="Reminders" value={s.eveningReminder || s.weeklyReview || s.sessionNudge ? 'On' : 'Off'} onClick={() => nav.open({ type: 'reminders' })} />
         </div>
       </Section>
@@ -26,7 +27,7 @@ export function Settings() {
         <Segmented label="Theme" value={s.theme} onChange={(theme) => set({ theme })} options={[['auto', 'By time of day'], ['day', 'Daylight'], ['night', 'Night']]} />
         <Segmented label="Text size" value={s.textSize} onChange={(textSize) => set({ textSize })} options={[['standard', 'Standard text'], ['large', 'Larger text']]} />
         <div className="group">
-          <Toggle label="Sound" hint="A soft strike when you record" checked={s.sound} onChange={(sound) => { set({ sound }); if (sound) chime(2); }} />
+          <Toggle label="Strike sound" hint="A soft strike when you record" checked={s.sound} onChange={(sound) => { set({ sound }); if (sound) chime(2); }} />
           <Toggle label="Vibration" hint="A short pulse under your thumb" checked={s.haptics} onChange={(haptics) => { set({ haptics }); if (haptics) buzz(30); }} />
         </div>
       </Section>

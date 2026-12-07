@@ -37,6 +37,11 @@ export function ActivityForm({ id }: { id?: string }) {
       <p className="label">Category</p>
       <Chips label="Category" options={CATEGORIES.map((c) => ({ value: c, label: c }))} selected={[a.category]} onToggle={(category) => set({ category })} />
       <label className="field"><span>Your goal, in your words</span><input className="input" value={a.goal} placeholder="e.g. Only after lunch" onChange={(e) => set({ goal: e.target.value })} /></label>
+      <label className="field">
+        <span>What would feel natural?</span>
+        <input className="input" inputMode="decimal" value={a.naturalPerDay ?? ''} placeholder="Urges a day, e.g. 2 (optional)" onChange={(e) => { const v = e.target.value.replace(',', '.'); set({ naturalPerDay: v === '' || Number.isNaN(Number(v)) || Number(v) < 0 ? undefined : Number(v) }); }} />
+        <small className="muted">This sets what Equilibrium means for you. Leave it blank and Mettle uses a fifth of where you started.</small>
+      </label>
       <div className="group">
         <Toggle label="Watch at certain times" hint="A note to yourself about when it pulls" checked={!!a.schedule} onChange={(on) => set({ schedule: on ? { days: [true, true, true, true, true, false, false], from: '09:00', to: '18:00' } : undefined })} />
         {a.schedule && (

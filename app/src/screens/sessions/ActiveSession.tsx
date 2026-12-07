@@ -63,6 +63,7 @@ export function ActiveSession() {
         <div className="session__tools">
           <button type="button" onClick={() => dispatch({ type: 'session/toggle' })}><Icon name={paused ? 'play' : 'pause'} />{paused ? 'Resume' : 'Pause'}</button>
           <button type="button" disabled={paused} onClick={() => { setPocket(true); nav.setTray(null); }}><Icon name="moon" />Pocket mode</button>
+          <button type="button" onClick={() => nav.open({ type: 'soundPicker' })}><Icon name="sound" />{data.settings.soundByKind[s.kind] ? 'Sound on' : 'Sound'}</button>
           <button type="button" onClick={() => nav.open({ type: 'rideOut' })}><Icon name="wave" />Ride one out</button>
         </div>
       </div>

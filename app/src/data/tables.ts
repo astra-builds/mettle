@@ -1,4 +1,4 @@
-import type { Activity, AppData, JournalEntry, Reward, Session, UrgeEvent } from '../state/types';
+import type { Activity, AppData, Checkin, JournalEntry, PlannedBlock, Reward, Session, UrgeEvent } from '../state/types';
 import type { Value } from './db';
 
 type Row = Record<string, Value>;
@@ -21,8 +21,8 @@ const compact = <T extends object>(item: T): T => Object.fromEntries(Object.entr
 
 const activities: Table<Activity> = {
   name: 'activities', key: 'id', order: 'rowid', items: (d) => d.activities,
-  toRow: (a) => ({ id: a.id, name: a.name, description: a.description, category: a.category, goal: a.goal, schedule: json(a.schedule), reward_title: a.reward?.title ?? null, reward_at: a.reward?.at ?? null, paused: flag(a.paused), deleted: flag(a.deleted) }),
-  fromRow: (r) => compact<Activity>({ id: r.id as string, name: r.name as string, description: r.description as string, category: r.category as Activity['category'], goal: r.goal as string, schedule: r.schedule === null ? undefined : JSON.parse(r.schedule as string), reward: r.reward_title === null ? undefined : { title: r.reward_title as string, at: r.reward_at as number }, paused: !!r.paused, deleted: r.deleted ? true : undefined }),
+  toRow: (a) => ({ id: a.id, name: a.name, description: a.description, category: a.category, goal: a.goal, schedule: json(a.schedule), reward_title: a.reward?.title ?? null, reward_at: a.reward?.at ?? null, paused: flag(a.paused), deleted: flag(a.deleted), natural_per_day: a.naturalPerDay ?? null, settled_at: a.settledAt ?? null }),
+  fromRow: (r) => compact<Activity>({ id: r.id as string, name: r.name as string, description: r.description as string, category: r.category as Activity['category'], goal: r.goal as string, schedule: r.schedule === null ? undefined : JSON.parse(r.schedule as string), reward: r.reward_title === null ? undefined : { title: r.reward_title as string, at: r.reward_at as number }, paused: !!r.paused, deleted: r.deleted ? true : undefined, naturalPerDay: opt(r.natural_per_day), settledAt: opt(r.settled_at) }),
 };
 
 const events: Table<UrgeEvent> = {
@@ -55,4 +55,16 @@ const reflections: Table<AppData['reflections'][number]> = {
   fromRow: (r) => ({ at: r.at as number, text: r.text as string }),
 };
 
-export const TABLES = { activities, events, sessions, journal, rewards, reflections };
+const checkins: Table<Checkin> = {
+  name: 'checkins', key: 'day', order: 'day', items: (d) => d.checkins,
+  toRow: (c) => ({ day: Math.round(c.day), kind: c.kind }),
+  fromRow: (r) => ({ day: r.day as number, kind: r.kind as Checkin['kind'] }),
+};
+
+const plans: Table<PlannedBlock> = {
+  name: 'plans', key: 'id', order: 'rowid', items: (d) => d.plans,
+  toRow: (p) => ({ id: p.id, kind: p.kind, activity_id: p.activityId, time: p.time, minutes: p.minutes, days: JSON.stringify(p.days), on_date: p.onDate ?? null, strategy: p.strategy ?? null, nudge: flag(p.nudge) }),
+  fromRow: (r) => compact<PlannedBlock>({ id: r.id as string, kind: r.kind as PlannedBlock['kind'], activityId: r.activity_id as string, time: r.time as string, minutes: r.minutes as number, days: JSON.parse(r.days as string), onDate: opt(r.on_date), strategy: opt(r.strategy), nudge: !!r.nudge }),
+};
+
+export const TABLES = { activities, events, sessions, journal, rewards, reflections, checkins, plans };

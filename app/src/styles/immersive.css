@@ -16,7 +16,7 @@
 .strike { min-height: 80px; border-radius: 999px; border: 4px solid transparent; text-align: center; font: 400 23px var(--display); color: var(--on-solid); background: linear-gradient(var(--solid), var(--solid)) padding-box, linear-gradient(100deg, var(--straw), var(--bronze), var(--plum), var(--peacock), var(--ice)) border-box; transition: scale 0.15s; }
 .strike:active:not(:disabled) { scale: 0.96; }
 .strike:disabled { opacity: 0.45; }
-.session__tools { display: grid; grid-template-columns: repeat(3, 1fr); }
+.session__tools { display: grid; grid-template-columns: repeat(4, 1fr); }
 .session__tools button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 2px; font-size: 14px; color: var(--ink-2); }
 .session__tools button:disabled { opacity: 0.4; }
 

@@ -140,6 +140,8 @@ export const activeSession = (data: AppData) => data.sessions.find((s) => !s.end
 export const sessionEvents = (data: AppData, id: string) => data.events.filter((e) => e.sessionId === id);
 export const activityName = (data: AppData, id: string) => data.activities.find((a) => a.id === id)?.name ?? 'Removed activity';
 export const liveActivities = (data: AppData) => data.activities.filter((a) => !a.deleted);
+/** Tracked day to day: not paused, and not let to rest. */
+export const trackable = (data: AppData) => liveActivities(data).filter((a) => !a.paused && !a.settledAt);
 
 export function insights(data: AppData) {
   const { events } = data;

@@ -32,6 +32,10 @@ npx cap open android      # or: cd android && ./gradlew assembleDebug
 - `schema.ts` holds migrations. **Append only**: never edit one that has shipped.
 - `backup.ts` writes and validates backup files. An invalid file changes nothing.
 - `src/platform` joins the app to the phone: reminders, notification buttons, back button, sharing.
+- `src/progress` reads each habit's stage (Forging, Refinement, Equilibrium) from the record. Every threshold is in
+  `RULES` in `journey.ts`; see `docs/adr/0002-stages-are-readings-not-grades.md`.
+- `src/plan` is planned sessions: time set aside in advance, capped at five a day, never a task list.
+- `src/sound` makes the session soundscapes on the phone from noise and sine waves. Nothing is downloaded or licensed.
 - `src/dev` is sample data and `src/device/Guide.tsx` the developer controls. Neither ships.
 
 ## Privacy choices
@@ -39,6 +43,14 @@ npx cap open android      # or: cd android && ./gradlew assembleDebug
 - Android's automatic cloud backup is off (`allowBackup="false"`). A manual backup file is the only copy.
 - The database is not encrypted beyond Android's app sandbox, and backup files are plain text.
 - `secure_delete` is on, so deleted writing is overwritten.
+
+## Journey, plans and sounds
+
+- **Stages** are per activity and measured against the person's own first fortnight. A day only counts when it was
+  accounted for, so Today asks about quiet days rather than guessing.
+- **Plans** live in Sessions, on a day dial that tints the hours urges gather. They only ever become a session.
+- **Sounds** are Rain, Tide, Wind, Quiet room and Low tone, generated with the Web Audio API. While one plays the screen
+  is kept awake, because a sleeping phone may silence the web view. That has not been tried on a device.
 
 ## Not yet done
 

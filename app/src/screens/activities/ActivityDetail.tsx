@@ -7,7 +7,9 @@ import { plural } from '../../lib/time';
 import { useNav } from '../../state/nav';
 import { forActivity, lastDays, periods, topTriggers, totals } from '../../state/selectors';
 import { useStore } from '../../state/store';
+import { readJourney } from '../../progress/journey';
 import { Bars, Meter, Ranked } from '../insights/Charts';
+import { JourneyCard } from '../insights/JourneyCard';
 
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -25,13 +27,18 @@ export function ActivityDetail({ id }: { id: string }) {
     <Page
       title={activity.name}
       action={<IconButton icon="edit" label="Edit activity" onClick={() => nav.open({ type: 'activityForm', id })} />}
-      footer={activity.paused
-        ? <button type="button" className="btn btn--primary btn--block" onClick={() => dispatch({ type: 'activity/save', activity: { ...activity, paused: false } })}>Resume tracking</button>
+      footer={activity.paused || activity.settledAt
+        ? <button type="button" className="btn btn--primary btn--block" onClick={() => dispatch({ type: 'activity/save', activity: { ...activity, paused: false, settledAt: undefined } })}>{activity.settledAt ? 'Pick it up again' : 'Resume tracking'}</button>
         : <button type="button" className="btn btn--primary btn--block" onClick={() => { dispatch({ type: 'activity/select', id }); nav.go('today'); }}>Record this on Today</button>}
     >
       <div className="hero-disc"><Disc rings={ringsFrom(events.slice(-90))} core={0.2} lustre label={`${t.urges} urges as rings`} /></div>
       {activity.description && <p className="lede center">{activity.description}</p>}
       <Figures items={[[t.urges, 'Urges'], [t.resisted, 'Resisted'], [t.gaveIn, 'Gave in'], [t.rate === null ? '–' : `${t.rate}%`, 'Resisted rate']]} />
+      {events.length > 0 && !activity.deleted && (
+        <Section title="Where it stands">
+          <JourneyCard compact activity={activity} journey={readJourney(data, activity)} onRest={() => { dispatch({ type: 'activity/save', activity: { ...activity, settledAt: Date.now() } }); nav.notify({ message: `${activity.name} is resting.` }); nav.close(); }} />
+        </Section>
+      )}
       {(activity.goal || activity.schedule) && (
         <Section title="Your intention">
           {activity.goal && <p className="quote">{activity.goal}</p>}
@@ -55,7 +62,7 @@ export function ActivityDetail({ id }: { id: string }) {
         </>
       )}
       <div className="split">
-        {!activity.paused && <button type="button" className="btn btn--quiet" onClick={() => { dispatch({ type: 'activity/save', activity: { ...activity, paused: true } }); nav.notify({ message: 'Paused. Its records stay.' }); }}>Pause tracking</button>}
+        {!activity.paused && !activity.settledAt && <button type="button" className="btn btn--quiet" onClick={() => { dispatch({ type: 'activity/save', activity: { ...activity, paused: true } }); nav.notify({ message: 'Paused. Its records stay.' }); }}>Pause tracking</button>}
         <button type="button" className="btn btn--text-danger" onClick={() => setConfirming(true)}>Delete activity</button>
       </div>
       {confirming && <Confirm title={`Delete ${activity.name}?`} body={`It leaves your list. Its ${plural(t.urges, 'record')} stay in your history and totals, because that effort happened.`} yes="Delete" onNo={() => setConfirming(false)} onYes={() => { dispatch({ type: 'activity/save', activity: { ...activity, deleted: true } }); nav.close(); nav.notify({ message: 'Activity deleted.', actionLabel: 'Undo', action: () => dispatch({ type: 'activity/save', activity }) }); }} />}

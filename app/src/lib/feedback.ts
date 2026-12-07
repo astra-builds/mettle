@@ -1,13 +1,12 @@
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { isNative } from '../platform/platform';
-
-let ctx: AudioContext | null = null;
+import { audioContext } from './audio';
 
 /** A soft struck-metal note, synthesised so the prototype ships no audio files. */
 export function chime(strength = 1, soft = false) {
   try {
-    ctx ??= new AudioContext();
-    void ctx.resume();
+    const ctx = audioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
     const base = soft ? 220 : [523.25, 493.88, 440, 392][Math.min(3, Math.max(0, strength - 1))];
     const partials = soft ? [1, 2.01] : [1, 2.76, 5.4];
@@ -15,8 +14,8 @@ export function chime(strength = 1, soft = false) {
     master.gain.value = soft ? 0.05 : 0.07;
     master.connect(ctx.destination);
     partials.forEach((ratio, i) => {
-      const osc = ctx!.createOscillator();
-      const gain = ctx!.createGain();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = base * ratio;
       gain.gain.setValueAtTime(0.0001, now);

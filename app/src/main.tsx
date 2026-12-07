@@ -10,6 +10,7 @@ import './styles/base.css';
 import './styles/today.css';
 import './styles/screens.css';
 import './styles/immersive.css';
+import './styles/features.css';
 import { App } from './App';
 import { openRecords } from './data/open';
 import { SAVE_FAILED } from './platform/events';

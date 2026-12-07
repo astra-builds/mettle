@@ -3,7 +3,7 @@ import type { AppData } from '../state/types';
 import type { Db, Statement, Value } from './db';
 import { TABLES, type Table } from './tables';
 
-const PREFERENCES = ['onboarded', 'name', 'selectedActivityId', 'settings'] as const;
+const PREFERENCES = ['onboarded', 'name', 'selectedActivityId', 'settings', 'journeySeen'] as const;
 
 /** Rows to write for one table. The reducer never mutates, so an unchanged object means an unchanged row. */
 function tableChanges<T>(table: Table<T>, previous: T[], next: T[]): Statement[] {
@@ -65,6 +65,9 @@ export async function load(db: Db): Promise<AppData | null> {
     journal: await read(TABLES.journal),
     rewards: await read(TABLES.rewards),
     reflections: await read(TABLES.reflections),
+    checkins: await read(TABLES.checkins),
+    plans: await read(TABLES.plans),
+    journeySeen: pref.journeySeen ?? {},
     strategies: strategies.map((s) => s.name),
   };
 }

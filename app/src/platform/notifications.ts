@@ -1,6 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { isNative } from './platform';
-import { QUICK_ACTIONS, REMINDER_IDS, type Opens, type Reminder } from './reminders';
+import { PLAN_ID_BASE, QUICK_ACTIONS, REMINDER_IDS, type Opens, type Reminder } from './reminders';
 
 export type Permission = 'granted' | 'denied' | 'unsupported';
 
@@ -23,7 +23,9 @@ export function applyReminders(plan: Reminder[]): Promise<void> {
 // Reminders need no exact alarms: a few minutes' drift is fine.
 async function replace(plan: Reminder[]): Promise<void> {
   if (!isNative()) return;
-  const ids = Object.values(REMINDER_IDS);
+  // Clear every id Mettle has ever used, including planned-session nudges that no longer exist.
+  const { notifications } = await LocalNotifications.getPending();
+  const ids = [...Object.values<number>(REMINDER_IDS), ...notifications.map((n) => n.id).filter((id) => id >= PLAN_ID_BASE)];
   await LocalNotifications.cancel({ notifications: ids.map((id) => ({ id })) });
   if (!plan.some((r) => r.pinned)) await LocalNotifications.removeDeliveredNotificationsById({ ids: [REMINDER_IDS.quick] });
   if (!plan.length || (await notificationPermission(false)) !== 'granted') return;
@@ -38,7 +40,7 @@ async function replace(plan: Reminder[]): Promise<void> {
       id: r.id,
       title: r.title,
       body: r.body,
-      extra: { opens: r.opens },
+      extra: { opens: r.opens, planId: r.planId },
       channelId: r.pinned ? 'quick' : 'reminders',
       ...(r.on && { schedule: { on: r.on, allowWhileIdle: true } }),
       ...(r.at && { schedule: { at: new Date(r.at), allowWhileIdle: true } }),
@@ -47,12 +49,12 @@ async function replace(plan: Reminder[]): Promise<void> {
   });
 }
 
-export interface Tap { actionId: string; opens: Opens }
+export interface Tap { actionId: string; opens: Opens; planId?: string }
 
 export function onNotificationTap(handle: (tap: Tap) => void): () => void {
   if (!isNative()) return () => {};
   const listener = LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
-    handle({ actionId, opens: notification.extra?.opens ?? 'today' });
+    handle({ actionId, opens: notification.extra?.opens ?? 'today', planId: notification.extra?.planId });
   });
   return () => void listener.then((l) => l.remove());
 }

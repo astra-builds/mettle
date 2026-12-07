@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS } from '../state/defaults';
-import type { Activity, AppData, JournalEntry, Reward, Session, Settings, UrgeEvent } from '../state/types';
-import { bool, Invalid, list, num, oneOf, optional, shape, text, type Check } from './validate';
+import type { Activity, AppData, Checkin, JournalEntry, JourneyStage, PlannedBlock, Reward, Session, Settings, SoundId, UrgeEvent } from '../state/types';
+import { bool, dictionary, fallback, Invalid, list, num, oneOf, optional, shape, text, type Check } from './validate';
 
 const FORMAT = 'mettle-backup';
 const VERSION = 1;
@@ -10,7 +10,7 @@ const activity = shape<Activity>({
   id: text, name: text, description: text, category: oneOf('Digital', 'Study', 'Work', 'Health', 'Money', 'Other'), goal: text,
   schedule: optional(shape<NonNullable<Activity['schedule']>>({ days: list(bool), from: text, to: text })),
   reward: optional(shape<NonNullable<Activity['reward']>>({ title: text, at: num })),
-  paused: bool, deleted: optional(bool),
+  paused: bool, deleted: optional(bool), naturalPerDay: optional(num), settledAt: optional(num),
 });
 
 const event = shape<UrgeEvent>({
@@ -29,11 +29,20 @@ const reward = shape<Reward>({ id: text, title: text, target: num, claimedAt: op
 const settings: Check<Settings> = (v, p) => shape<Settings>({
   theme: oneOf('auto', 'day', 'night'), sound: bool, haptics: bool, textSize: oneOf('standard', 'large'),
   eveningReminder: bool, eveningTime: text, weeklyReview: bool, sessionNudge: bool, quickNotification: bool, quietFrom: text, quietTo: text,
+  soundByKind: dictionary(oneOf<SoundId>('rain', 'tide', 'wind', 'room', 'tone')) as Check<Settings['soundByKind']>, soundVolume: num,
 })({ ...DEFAULT_SETTINGS, ...(v as object) }, p);
+
+const checkin = shape<Checkin>({ day: num, kind: oneOf('quiet', 'unrecorded') });
+const plan = shape<PlannedBlock>({
+  id: text, kind: oneOf('Studying', 'Working', 'Reading', 'Exercising', 'Winding down'), activityId: text, time: text, minutes: num,
+  days: list(bool), onDate: optional(num), strategy: optional(text), nudge: bool,
+});
 
 const data = shape<Omit<AppData, 'onboarded'>>({
   name: text, activities: list(activity), events: list(event), sessions: list(session), journal: list(entry), rewards: list(reward),
   strategies: list(text), settings, selectedActivityId: text, reflections: list(shape<AppData['reflections'][number]>({ at: num, text })),
+  checkins: fallback(list(checkin), []), plans: fallback(list(plan), []),
+  journeySeen: fallback(dictionary(oneOf<JourneyStage>('forging', 'refinement', 'equilibrium')), {}),
 });
 
 export function toBackup(records: AppData, now = Date.now()): string {
